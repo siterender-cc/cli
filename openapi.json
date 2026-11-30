@@ -4,7 +4,7 @@
     "title": "SiteRender API",
     "version": "1.0.0",
     "summary": "Live web pages as clean Markdown, text or HTML for AI agents.",
-    "description": "Fetch public web pages through our fetch network and get clean Markdown, text or HTML back.\n\nAuthentication: `Authorization: Bearer <api_key>`.\n\n**Per-URL errors** (HTTP 200, in `statuses[].error.tag`, 0 credits): `CRAWL_NOT_FOUND`, `SOURCE_NOT_AVAILABLE`, `CRAWL_LIVECRAWL_TIMEOUT`, `CRAWL_NOT_RENDERED`, `UNSUPPORTED_CONTENT_TYPE`, `CRAWL_UNKNOWN_ERROR`, `SOURCE_BLOCKED`, `BROWSER_UNAVAILABLE`, `RATE_LIMITED`, and `RESTRICTED_TARGET` for blocked URLs inside a multi-URL request.\n\nUp to 10 URLs per request; rate limits count URLs.",
+    "description": "Fetch public web pages through our fetch network and get clean Markdown, text or HTML back.\n\nAuthentication: `Authorization: Bearer <api_key>`.\n\n**Per-URL errors** (HTTP 200, in `statuses[].error.tag`, 0 credits): `CRAWL_NOT_FOUND`, `SOURCE_NOT_AVAILABLE`, `CRAWL_LIVECRAWL_TIMEOUT`, `CRAWL_NOT_RENDERED`, `UNSUPPORTED_CONTENT_TYPE`, `CRAWL_UNKNOWN_ERROR`, `SOURCE_BLOCKED`, `BROWSER_UNAVAILABLE`, `RATE_LIMITED`, and `RESTRICTED_TARGET` / `INVALID_URL` for a blocked / invalid (longer than 8,192 characters, malformed or not http/https) URL inside a multi-URL request.\n\nUp to 10 URLs per request; rate limits count URLs.",
     "contact": {
       "email": "support@siterender.cc"
     }
@@ -761,11 +761,9 @@
             "maxItems": 10,
             "type": "array",
             "items": {
-              "type": "string",
-              "maxLength": 8192,
-              "format": "uri"
+              "type": "string"
             },
-            "description": "Pages to fetch (1–10), each at most 8,192 characters. Processed in parallel; one entry per URL in statuses. Duplicates (same URL, ignoring #fragment) are fetched once; repeated positions cost 0 credits."
+            "description": "Pages to fetch (1–10), http or https, each at most 8,192 characters. Processed in parallel; one entry per URL in statuses. A URL that is too long, malformed or not http(s) gets its own INVALID_URL status (0 credits) and the others are still fetched; when every URL is invalid the request is a 400. Duplicates (same URL, ignoring #fragment) are fetched once; repeated positions cost 0 credits."
           },
           "countryCode": {
             "description": "ISO-3166-1 alpha-2 country to fetch from. Default \"us\".",
@@ -1050,7 +1048,8 @@
                       "SOURCE_BLOCKED",
                       "BROWSER_UNAVAILABLE",
                       "RATE_LIMITED",
-                      "RESTRICTED_TARGET"
+                      "RESTRICTED_TARGET",
+                      "INVALID_URL"
                     ]
                   },
                   "message": {
